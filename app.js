@@ -277,13 +277,13 @@
       const position = canSeek ? String(Math.round(audio.currentTime / audio.duration * 1000)) : '0';
       const title = track ? (track.title || track.name) : 'Escolha uma música';
       const dockArtist = track ? [track.artist, track.album].filter(Boolean).join(' · ') : 'Pronto para reproduzir';
-      const miniArtist = track ? track.artist || track.folder || 'Sem pasta' : '';
+      const miniFolder = track ? track.folder || 'Sem pasta' : '';
       const elapsed = formatDuration(audio.currentTime);
       const total = formatDuration(duration);
       const loopLabel = `Repetir: ${{ off: 'desligado', track: 'faixa atual', all: 'todas as faixas' }[loopMode]}`;
       for (const view of miniView ? [dockView, miniView] : [dockView]) {
         view.title.textContent = title;
-        view.artist.textContent = view === miniView ? miniArtist : dockArtist;
+        view.artist.textContent = view === miniView ? miniFolder : dockArtist;
         view.play.firstElementChild.className = audio.paused ? 'bi bi-play-fill' : 'bi bi-pause-fill';
         view.play.setAttribute('aria-label', audio.paused ? 'Reproduzir' : 'Pausar');
         view.elapsed.textContent = elapsed;
