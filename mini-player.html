@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#000000">
+    <title>Mini player · 64 Media Player</title>
+    <link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  </head>
+  <body class="mini-player-window">
+    <main class="mini-player" aria-label="Mini player">
+      <div class="player-art" aria-hidden="true"><i class="bi bi-music-note-beamed"></i></div>
+      <fieldset id="mini-player-controls" aria-label="Controles do mini player" disabled>
+        <div class="player-track">
+          <strong id="mini-current-title">Escolha uma música</strong>
+          <span id="mini-current-artist"></span>
+        </div>
+        <div class="timeline-row">
+          <span id="mini-elapsed-time" class="time-readout">0:00</span>
+          <label class="visually-hidden" for="mini-seek-control">Posição da música</label>
+          <input id="mini-seek-control" class="range-control seek-control" type="range" min="0" max="1000" value="0" step="1" disabled>
+          <span id="mini-duration-time" class="time-readout">—</span>
+        </div>
+        <div class="transport-row">
+          <button id="mini-shuffle-toggle" class="mode-button" type="button" aria-label="Reprodução aleatória" aria-pressed="false"><i class="bi bi-shuffle"></i></button>
+          <button id="mini-previous-track" class="player-button" type="button" aria-label="Faixa anterior"><i class="bi bi-skip-start-fill"></i></button>
+          <button id="mini-play-toggle" class="player-button play-button" type="button" aria-label="Reproduzir"><i class="bi bi-play-fill"></i></button>
+          <button id="mini-next-track" class="player-button" type="button" aria-label="Próxima faixa"><i class="bi bi-skip-end-fill"></i></button>
+          <button id="mini-loop-toggle" class="mode-button" type="button" aria-label="Repetir: desligado" aria-pressed="false"><i class="bi bi-repeat"></i></button>
+        </div>
+        <div class="mini-volume-row">
+          <label class="visually-hidden" for="mini-volume-control">Volume</label>
+          <span class="mini-volume-icon" aria-hidden="true"><i class="bi bi-volume-up-fill"></i></span>
+          <input id="mini-volume-control" class="range-control volume-control" type="range" min="0" max="1" value="1" step="0.01">
+        </div>
+      </fieldset>
+      <p id="mini-window-status" hidden>Abra o mini player pelo botão na biblioteca.</p>
+    </main>
+    <script defer src="./app.js"></script>
+  </body>
+</html>

@@ -199,20 +199,25 @@
     const retry = byId('catalog-retry');
     const audio = byId('audio-deck');
     const folderOptions = byId('folder-filter-options');
-    const miniPlayer = byId('mini-player');
-    const playerViews = ['', 'mini-'].map((prefix) => ({
-      title: byId(prefix + 'current-title'),
-      artist: byId(prefix + 'current-artist'),
-      play: byId(prefix + 'play-toggle'),
-      previous: byId(prefix + 'previous-track'),
-      next: byId(prefix + 'next-track'),
-      shuffle: byId(prefix + 'shuffle-toggle'),
-      loop: byId(prefix + 'loop-toggle'),
-      seek: byId(prefix + 'seek-control'),
-      elapsed: byId(prefix + 'elapsed-time'),
-      duration: byId(prefix + 'duration-time'),
-      mini: prefix === 'mini-',
-    }));
+    function playerView(document, prefix = '') {
+      const control = (id) => document.getElementById(prefix + id);
+      return {
+        title: control('current-title'),
+        artist: control('current-artist'),
+        play: control('play-toggle'),
+        previous: control('previous-track'),
+        next: control('next-track'),
+        shuffle: control('shuffle-toggle'),
+        loop: control('loop-toggle'),
+        seek: control('seek-control'),
+        elapsed: control('elapsed-time'),
+        duration: control('duration-time'),
+        volume: control('volume-control'),
+      };
+    }
+    const dockView = playerView(doc);
+    let miniWindow = null;
+    let miniView = null;
     let rows = [];
     let visibleRows = [];
     let selectedFolders = new Set();
@@ -276,9 +281,9 @@
       const elapsed = formatDuration(audio.currentTime);
       const total = formatDuration(duration);
       const loopLabel = `Repetir: ${{ off: 'desligado', track: 'faixa atual', all: 'todas as faixas' }[loopMode]}`;
-      for (const view of playerViews) {
+      for (const view of miniView ? [dockView, miniView] : [dockView]) {
         view.title.textContent = title;
-        view.artist.textContent = view.mini ? miniArtist : dockArtist;
+        view.artist.textContent = view === miniView ? miniArtist : dockArtist;
         view.play.firstElementChild.className = audio.paused ? 'bi bi-play-fill' : 'bi bi-pause-fill';
         view.play.setAttribute('aria-label', audio.paused ? 'Reproduzir' : 'Pausar');
         view.elapsed.textContent = elapsed;
@@ -289,8 +294,8 @@
         view.loop.firstElementChild.className = loopMode === 'track' ? 'bi bi-repeat-1' : 'bi bi-repeat';
         view.loop.setAttribute('aria-label', loopLabel);
         view.loop.setAttribute('aria-pressed', String(loopMode !== 'off'));
+        view.volume.value = String(audio.volume);
       }
-      byId('volume-control').value = String(audio.volume);
       updateMediaSession();
       render();
     }
@@ -546,8 +551,7 @@
       }
     }
 
-    retry?.addEventListener('click', refresh);
-    for (const view of playerViews) {
+    function bindPlayerView(view) {
       view.play.addEventListener('click', () => togglePlayback());
       view.previous.addEventListener('click', () => {
         if (audio.currentTime > 3) { audio.currentTime = 0; updatePlayer(); }
@@ -570,19 +574,39 @@
           if (activeSeek === view.seek) activeSeek = null;
         });
       }
+      view.volume.addEventListener('input', () => { audio.volume = Number(view.volume.value); });
     }
-    byId('open-mini-player').addEventListener('click', () => miniPlayer.showModal());
-    let startedOnBackdrop = false;
-    function isBackdrop(event) {
-      if (event.target !== miniPlayer) return false;
-      const { left, right, top, bottom } = miniPlayer.getBoundingClientRect();
-      return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
+
+    function openMiniPlayer() {
+      if (!miniWindow || miniWindow.closed) {
+        miniWindow = root.open('./mini-player.html', '64-media-player-mini', 'popup,width=620,height=280');
+      }
+      byId('mini-player-error').hidden = Boolean(miniWindow && !miniWindow.closed);
+      miniWindow?.focus();
     }
-    miniPlayer.addEventListener('pointerdown', (event) => { startedOnBackdrop = isBackdrop(event); });
-    miniPlayer.addEventListener('click', (event) => {
-      if (startedOnBackdrop && isBackdrop(event)) miniPlayer.close();
+
+    root.addEventListener('message', (event) => {
+      if (event.origin !== root.location.origin || !miniWindow || event.source !== miniWindow ||
+          event.data !== '64mp:mini-player-ready') return;
+      let miniDocument;
+      try { miniDocument = miniWindow.document; } catch (_) { return; }
+      const controls = miniDocument?.getElementById('mini-player-controls');
+      if (!controls || !controls.disabled) return;
+
+      const view = playerView(miniDocument, 'mini-');
+      miniView = view;
+      bindPlayerView(view);
+      updatePlayer();
+      controls.disabled = false;
+      miniWindow.addEventListener('pagehide', () => {
+        if (miniView === view) miniView = null;
+        if (activeSeek === view.seek) activeSeek = null;
+      }, { once: true });
     });
-    byId('volume-control').addEventListener('input', (event) => { audio.volume = Math.max(0, Math.min(1, Number(event.target.value))); updatePlayer(); });
+    root.addEventListener('pagehide', () => miniWindow?.close());
+    bindPlayerView(dockView);
+    retry?.addEventListener('click', refresh);
+    byId('open-mini-player').addEventListener('click', openMiniPlayer);
     folderOptions.addEventListener('change', onFolderChange);
     byId('track-search').addEventListener('input', (event) => {
       searchQuery = event.target.value;
@@ -641,6 +665,7 @@
     root.addEventListener('online', refresh);
     audio.addEventListener('timeupdate', updatePlayer);
     audio.addEventListener('durationchange', updatePlayer);
+    audio.addEventListener('volumechange', updatePlayer);
     audio.addEventListener('loadedmetadata', updatePlayer);
     audio.addEventListener('play', updatePlayer);
     audio.addEventListener('playing', () => {
@@ -659,5 +684,8 @@
   }
 
   root.PlayerApp = { loadCatalog, validateCatalog, virtualWindow, formatDuration, fisherYates, buildPlayOrder, buildNextCycle, adjacentTrackId, filterByFolders, nextFolderSelection, seekTarget, normalizeSearchText, searchTracks, toggleFavorite, recordPlay, moveQueueItem, removeQueueItem, loadStoredJson, saveStoredJson, reconcileCatalogState, consumeQueue, nextQueuedTarget, recordStartedSession, beginPlaybackSession, configureMediaSession };
-  if (root.document) boot();
+  if (root.document?.getElementById('mini-player-controls')) {
+    if (root.opener) root.opener.postMessage('64mp:mini-player-ready', root.location.origin);
+    else root.document.getElementById('mini-window-status').hidden = false;
+  } else if (root.document) boot();
 })(typeof window === 'undefined' ? globalThis : window);

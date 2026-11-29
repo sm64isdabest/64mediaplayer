@@ -399,6 +399,12 @@ progress::-moz-progress-bar {
   background: #282828;
 }
 
+.mini-player-error {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .folder-filter {
   position: relative;
   width: 290px;
@@ -854,68 +860,73 @@ progress::-moz-progress-bar {
   font-size: 15px;
 }
 
-.mini-player {
-  container-type: inline-size;
-  width: min(420px, calc(100% - 24px), calc((100vh - 24px) * 6 / 7));
-  width: min(420px, calc(100% - 24px), calc((100dvh - 24px) * 6 / 7));
-  aspect-ratio: 6 / 7;
-  max-width: none;
-  max-height: none;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 20px 70px #000000b0;
-}
-
-.mini-player::backdrop {
-  background: #000000b3;
-}
-
-.mini-player-content {
+.mini-player-window {
   display: grid;
-  height: 100%;
-  grid-template-rows: minmax(0, 1fr) auto auto auto;
-  gap: 3cqi;
-  padding: 6cqi;
+  min-width: 0;
+  place-items: center;
+  padding: 16px;
+  background: var(--surface);
+}
+
+.mini-player-window .mini-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  align-items: center;
+  gap: clamp(10px, 4vw, 24px);
+  width: min(100%, 580px);
+  padding: 0;
 }
 
 .mini-player .player-art {
-  width: 54cqi;
-  height: 54cqi;
-  place-self: center;
-  border-radius: 12px;
-  font-size: 20cqi;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  font-size: clamp(24px, 10vw, 56px);
+}
+
+#mini-player-controls {
+  container-type: inline-size;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#mini-window-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 14px;
 }
 
 .mini-player .player-track {
-  gap: 1cqi;
-  text-align: center;
+  gap: 2px;
 }
 
 .mini-player .player-track strong {
-  font-size: min(26px, 6cqi);
+  font-size: clamp(16px, 6cqi, 24px);
 }
 
 .mini-player .player-track span {
-  font-size: min(16px, 4cqi);
+  font-size: clamp(12px, 4cqi, 15px);
 }
 
 .mini-player .timeline-row {
-  gap: 2cqi;
-  border: none;
+  gap: 4px;
+  border: 0;
 }
 
-.mini-player .seek-control {
+.mini-player .range-control {
   min-width: 0;
-  height: min(34px, 8cqi);
+  height: 28px;
 }
 
 .mini-player .time-readout {
-  min-width: 7cqi;
-  font-size: min(12px, 4cqi);
+  min-width: 32px;
 }
 
 .mini-player .transport-row {
@@ -924,19 +935,31 @@ progress::-moz-progress-bar {
 }
 
 .mini-player .transport-row button {
-  flex: 0 0 auto;
-  width: min(60px, 16cqi);
-  height: min(60px, 16cqi);
+  flex: 0 1 52px;
+  height: 48px;
   min-width: 0;
   min-height: 0;
   padding: 0;
-  font-size: min(28px, 8cqi);
+  font-size: clamp(16px, 8cqi, 24px);
 }
 
 .mini-player .transport-row button:focus-visible {
   position: relative;
   z-index: 1;
   outline-offset: 2px;
+}
+
+.mini-volume-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.mini-player .volume-control {
+  width: min(65%, 210px);
 }
 
 @media (max-width: 760px) {

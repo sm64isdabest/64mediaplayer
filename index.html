@@ -27,7 +27,7 @@
               <h2 id="library-title"><span id="library-label">Todas as músicas</span> <span id="track-count" class="count-pill">0</span></h2>
             </div>
             <div class="library-heading-actions">
-              <button id="open-mini-player" type="button" aria-label="Abrir mini player" title="Abrir mini player" aria-haspopup="dialog" aria-controls="mini-player">
+              <button id="open-mini-player" type="button" aria-label="Abrir mini player em outra janela" title="Abrir mini player em outra janela">
                 <i class="bi bi-window" aria-hidden="true"></i>
               </button>
               <details class="folder-filter" id="folder-filter">
@@ -37,6 +37,7 @@
               </details>
             </div>
           </div>
+          <p id="mini-player-error" class="mini-player-error" role="status" hidden>Permita que este site abra janelas e tente novamente.</p>
           <div class="library-tools" aria-label="Ferramentas da biblioteca">
             <label class="search-field">
               <span aria-hidden="true"><i class="bi bi-search"></i></span>
@@ -92,28 +93,6 @@
         <input id="volume-control" class="range-control volume-control" type="range" min="0" max="1" value="1" step="0.01">
       </div>
     </section>
-    <dialog id="mini-player" class="mini-player" aria-label="Mini player">
-      <div class="mini-player-content">
-        <div class="player-art" aria-hidden="true"><i class="bi bi-music-note-beamed"></i></div>
-        <div class="player-track">
-          <strong id="mini-current-title">Escolha uma música</strong>
-          <span id="mini-current-artist"></span>
-        </div>
-        <div class="timeline-row">
-          <span id="mini-elapsed-time" class="time-readout">0:00</span>
-          <label class="visually-hidden" for="mini-seek-control">Posição da música</label>
-          <input id="mini-seek-control" class="range-control seek-control" type="range" min="0" max="1000" value="0" step="1" disabled>
-          <span id="mini-duration-time" class="time-readout">—</span>
-        </div>
-        <div class="transport-row">
-          <button id="mini-shuffle-toggle" class="mode-button" type="button" aria-label="Reprodução aleatória" aria-pressed="false"><i class="bi bi-shuffle"></i></button>
-          <button id="mini-previous-track" class="player-button" type="button" aria-label="Faixa anterior"><i class="bi bi-skip-start-fill"></i></button>
-          <button id="mini-play-toggle" class="player-button play-button" type="button" aria-label="Reproduzir" autofocus><i class="bi bi-play-fill"></i></button>
-          <button id="mini-next-track" class="player-button" type="button" aria-label="Próxima faixa"><i class="bi bi-skip-end-fill"></i></button>
-          <button id="mini-loop-toggle" class="mode-button" type="button" aria-label="Repetir: desligado" aria-pressed="false"><i class="bi bi-repeat"></i></button>
-        </div>
-      </div>
-    </dialog>
     <script defer src="./app.js"></script>
   </body>
 </html>
