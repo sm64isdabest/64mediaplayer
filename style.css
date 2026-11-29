@@ -888,7 +888,6 @@ progress::-moz-progress-bar {
 #mini-player-controls {
   container-type: inline-size;
   display: grid;
-  gap: 4px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -904,7 +903,8 @@ progress::-moz-progress-bar {
 }
 
 .mini-player .player-track {
-  gap: 2px;
+  gap: 0;
+  line-height: 1.15;
 }
 
 .mini-player .player-track strong {
@@ -922,7 +922,8 @@ progress::-moz-progress-bar {
 
 .mini-player .range-control {
   min-width: 0;
-  height: 28px;
+  height: 22px;
+  margin-block: 0;
 }
 
 .mini-player .time-readout {
@@ -935,12 +936,12 @@ progress::-moz-progress-bar {
 }
 
 .mini-player .transport-row button {
-  flex: 0 1 52px;
-  height: 48px;
+  flex: 0 1 64px;
+  height: 60px;
   min-width: 0;
   min-height: 0;
   padding: 0;
-  font-size: clamp(16px, 8cqi, 24px);
+  font-size: clamp(20px, 8cqi, 30px);
 }
 
 .mini-player .transport-row button:focus-visible {
