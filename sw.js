@@ -1,5 +1,5 @@
-const CACHE = '64-media-player-shell-v6';
-const FILES = ['./', './index.html', './style.css', './manifest.json', './assets/app-icon.svg', './app.js', './music-catalog.json'];
+const CACHE = '64-media-player-shell-v10';
+const FILES = ['./', './index.html', './mini-player.html', './style.css', './manifest.json', './assets/app-icon.svg', './app.js', './music-catalog.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

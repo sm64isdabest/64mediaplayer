@@ -42,9 +42,22 @@ test('player status message element and update behavior are removed', () => {
   assert.doesNotMatch(appSource, /audio\.addEventListener\('error'/);
 });
 
+test('mini player has a separate cached page with seek, transport, and a bottom volume control', () => {
+  const heading = html.match(/<div class="library-heading">([\s\S]*?)<div class="library-tools"/)?.[1];
+  assert.match(heading || '', /<button id="open-mini-player"/);
+  assert.doesNotMatch(html, /<dialog id="mini-player"[^>]*>/);
+  const mini = fs.readFileSync(path.join(__dirname, '..', 'mini-player.html'), 'utf8');
+  assert.match(mini, /id="mini-seek-control"[^>]*type="range"[\s\S]*class="transport-row"[\s\S]*id="mini-volume-control"[^>]*type="range"/);
+  assert.deepEqual([...mini.matchAll(/<button id="mini-([^"]+)"/g)].map((match) => match[1]), [
+    'shuffle-toggle', 'previous-track', 'play-toggle', 'next-track', 'loop-toggle',
+  ]);
+  assert.doesNotMatch(mini, /<audio/);
+  assert.match(serviceWorker, /'\.\/mini-player\.html'/);
+});
+
 test('PWA manifest says the audio streams and updates use a new shell cache version', () => {
   assert.match(manifest.description, /streaming/i);
-  assert.match(serviceWorker, /64-media-player-shell-v6/);
+  assert.match(serviceWorker, /64-media-player-shell-v10/);
 });
 
 test('offline shell includes the public catalog and never caches MP3 assets', () => {

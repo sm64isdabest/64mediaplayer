@@ -26,12 +26,18 @@
             <div>
               <h2 id="library-title"><span id="library-label">Todas as músicas</span> <span id="track-count" class="count-pill">0</span></h2>
             </div>
-            <details class="folder-filter" id="folder-filter">
-              <summary><span><i class="bi bi-folder-fill"></i></span>
-                <strong id="folder-filter-summary">Todas as pastas</strong></summary>
-              <div id="folder-filter-options" class="folder-filter-options" role="group" aria-label="Pastas incluídas na reprodução"></div>
-            </details>
+            <div class="library-heading-actions">
+              <button id="open-mini-player" type="button" aria-label="Abrir mini player em outra janela" title="Abrir mini player em outra janela">
+                <i class="bi bi-window" aria-hidden="true"></i>
+              </button>
+              <details class="folder-filter" id="folder-filter">
+                <summary><span><i class="bi bi-folder-fill"></i></span>
+                  <strong id="folder-filter-summary">Todas as pastas</strong></summary>
+                <div id="folder-filter-options" class="folder-filter-options" role="group" aria-label="Pastas incluídas na reprodução"></div>
+              </details>
+            </div>
           </div>
+          <p id="mini-player-error" class="mini-player-error" role="status" hidden>Permita que este site abra janelas e tente novamente.</p>
           <div class="library-tools" aria-label="Ferramentas da biblioteca">
             <label class="search-field">
               <span aria-hidden="true"><i class="bi bi-search"></i></span>
@@ -71,7 +77,7 @@
         <div class="player-track"><strong id="current-title">Escolha uma música</strong><span id="current-artist">Pronto para reproduzir</span></div>
       </div>
       <div class="transport-row">
-        <button id="shuffle-toggle" class="mode-button" type="button" aria-pressed="false"><i class="bi bi-shuffle"></i></button>
+        <button id="shuffle-toggle" class="mode-button" type="button" aria-label="Reprodução aleatória" aria-pressed="false"><i class="bi bi-shuffle"></i></button>
         <button id="previous-track" class="player-button" type="button" aria-label="Faixa anterior"><i class="bi bi-skip-start-fill"></i></button>
         <button id="play-toggle" class="player-button play-button" type="button" aria-label="Reproduzir"><i class="bi bi-play-fill"></i></button>
         <button id="next-track" class="player-button" type="button" aria-label="Próxima faixa"><i class="bi bi-skip-end-fill"></i></button>

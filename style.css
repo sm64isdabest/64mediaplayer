@@ -374,9 +374,41 @@ progress::-moz-progress-bar {
   letter-spacing: -0.03em;
 }
 
+.library-heading-actions {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+#open-mini-player {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid #444444;
+  border-radius: 13px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 21px;
+  cursor: pointer;
+}
+
+#open-mini-player:hover {
+  background: #282828;
+}
+
+.mini-player-error {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .folder-filter {
   position: relative;
-  min-width: min(100%, 290px);
+  width: 290px;
+  min-width: 0;
 }
 .folder-filter summary {
   min-height: 54px;
@@ -828,6 +860,108 @@ progress::-moz-progress-bar {
   font-size: 15px;
 }
 
+.mini-player-window {
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  padding: 16px;
+  background: var(--surface);
+}
+
+.mini-player-window .mini-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  align-items: center;
+  gap: clamp(10px, 4vw, 24px);
+  width: min(100%, 580px);
+  padding: 0;
+}
+
+.mini-player .player-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  font-size: clamp(24px, 10vw, 56px);
+}
+
+#mini-player-controls {
+  container-type: inline-size;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#mini-window-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 14px;
+}
+
+.mini-player .player-track {
+  gap: 2px;
+}
+
+.mini-player .player-track strong {
+  font-size: clamp(16px, 6cqi, 24px);
+}
+
+.mini-player .player-track span {
+  font-size: clamp(12px, 4cqi, 15px);
+}
+
+.mini-player .timeline-row {
+  gap: 4px;
+  border: 0;
+}
+
+.mini-player .range-control {
+  min-width: 0;
+  height: 28px;
+}
+
+.mini-player .time-readout {
+  min-width: 32px;
+}
+
+.mini-player .transport-row {
+  display: flex;
+  gap: 0;
+}
+
+.mini-player .transport-row button {
+  flex: 0 1 52px;
+  height: 48px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  font-size: clamp(16px, 8cqi, 24px);
+}
+
+.mini-player .transport-row button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline-offset: 2px;
+}
+
+.mini-volume-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.mini-player .volume-control {
+  width: min(65%, 210px);
+}
+
 @media (max-width: 760px) {
   .app-shell {
     width: min(100% - 32px, 600px);
@@ -935,8 +1069,11 @@ progress::-moz-progress-bar {
     align-items: flex-start;
     flex-direction: column;
   }
-  .folder-filter {
+  .library-heading-actions {
     width: 100%;
+  }
+  .folder-filter {
+    flex: 1;
   }
   .track-row {
     padding-inline: 8px;
