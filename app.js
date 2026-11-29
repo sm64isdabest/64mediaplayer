@@ -277,7 +277,7 @@
       const position = canSeek ? String(Math.round(audio.currentTime / audio.duration * 1000)) : '0';
       const title = track ? (track.title || track.name) : 'Escolha uma música';
       const dockArtist = track ? [track.artist, track.album].filter(Boolean).join(' · ') : 'Pronto para reproduzir';
-      const miniArtist = track ? track.artist || 'Artista desconhecido' : '';
+      const miniArtist = track ? track.artist || track.folder || 'Sem pasta' : '';
       const elapsed = formatDuration(audio.currentTime);
       const total = formatDuration(duration);
       const loopLabel = `Repetir: ${{ off: 'desligado', track: 'faixa atual', all: 'todas as faixas' }[loopMode]}`;

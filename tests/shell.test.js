@@ -57,7 +57,7 @@ test('mini player has a separate cached page with seek, transport, and a bottom 
 
 test('PWA manifest says the audio streams and updates use a new shell cache version', () => {
   assert.match(manifest.description, /streaming/i);
-  assert.match(serviceWorker, /64-media-player-shell-v8/);
+  assert.match(serviceWorker, /64-media-player-shell-v9/);
 });
 
 test('offline shell includes the public catalog and never caches MP3 assets', () => {
