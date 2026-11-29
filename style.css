@@ -374,9 +374,35 @@ progress::-moz-progress-bar {
   letter-spacing: -0.03em;
 }
 
+.library-heading-actions {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+#open-mini-player {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid #444444;
+  border-radius: 13px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 21px;
+  cursor: pointer;
+}
+
+#open-mini-player:hover {
+  background: #282828;
+}
+
 .folder-filter {
   position: relative;
-  min-width: min(100%, 290px);
+  width: 290px;
+  min-width: 0;
 }
 .folder-filter summary {
   min-height: 54px;
@@ -828,6 +854,91 @@ progress::-moz-progress-bar {
   font-size: 15px;
 }
 
+.mini-player {
+  container-type: inline-size;
+  width: min(420px, calc(100% - 24px), calc((100vh - 24px) * 6 / 7));
+  width: min(420px, calc(100% - 24px), calc((100dvh - 24px) * 6 / 7));
+  aspect-ratio: 6 / 7;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 20px 70px #000000b0;
+}
+
+.mini-player::backdrop {
+  background: #000000b3;
+}
+
+.mini-player-content {
+  display: grid;
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  gap: 3cqi;
+  padding: 6cqi;
+}
+
+.mini-player .player-art {
+  width: 54cqi;
+  height: 54cqi;
+  place-self: center;
+  border-radius: 12px;
+  font-size: 20cqi;
+}
+
+.mini-player .player-track {
+  gap: 1cqi;
+  text-align: center;
+}
+
+.mini-player .player-track strong {
+  font-size: min(26px, 6cqi);
+}
+
+.mini-player .player-track span {
+  font-size: min(16px, 4cqi);
+}
+
+.mini-player .timeline-row {
+  gap: 2cqi;
+  border: none;
+}
+
+.mini-player .seek-control {
+  min-width: 0;
+  height: min(34px, 8cqi);
+}
+
+.mini-player .time-readout {
+  min-width: 7cqi;
+  font-size: min(12px, 4cqi);
+}
+
+.mini-player .transport-row {
+  display: flex;
+  gap: 0;
+}
+
+.mini-player .transport-row button {
+  flex: 0 0 auto;
+  width: min(60px, 16cqi);
+  height: min(60px, 16cqi);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  font-size: min(28px, 8cqi);
+}
+
+.mini-player .transport-row button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline-offset: 2px;
+}
+
 @media (max-width: 760px) {
   .app-shell {
     width: min(100% - 32px, 600px);
@@ -935,8 +1046,11 @@ progress::-moz-progress-bar {
     align-items: flex-start;
     flex-direction: column;
   }
-  .folder-filter {
+  .library-heading-actions {
     width: 100%;
+  }
+  .folder-filter {
+    flex: 1;
   }
   .track-row {
     padding-inline: 8px;

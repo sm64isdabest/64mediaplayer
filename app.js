@@ -199,6 +199,20 @@
     const retry = byId('catalog-retry');
     const audio = byId('audio-deck');
     const folderOptions = byId('folder-filter-options');
+    const miniPlayer = byId('mini-player');
+    const playerViews = ['', 'mini-'].map((prefix) => ({
+      title: byId(prefix + 'current-title'),
+      artist: byId(prefix + 'current-artist'),
+      play: byId(prefix + 'play-toggle'),
+      previous: byId(prefix + 'previous-track'),
+      next: byId(prefix + 'next-track'),
+      shuffle: byId(prefix + 'shuffle-toggle'),
+      loop: byId(prefix + 'loop-toggle'),
+      seek: byId(prefix + 'seek-control'),
+      elapsed: byId(prefix + 'elapsed-time'),
+      duration: byId(prefix + 'duration-time'),
+      mini: prefix === 'mini-',
+    }));
     let rows = [];
     let visibleRows = [];
     let selectedFolders = new Set();
@@ -209,7 +223,7 @@
     let searchQuery = '';
     let favoritesOnly = false;
     let lastMetadataTrackId = Symbol('unset');
-    let seeking = false;
+    let activeSeek = null;
     let favorites = [];
     let history = [];
     let queue = [];
@@ -253,24 +267,30 @@
 
     function updatePlayer() {
       const track = currentTrack();
-      byId('current-title').textContent = track ? (track.title || track.name) : 'Escolha uma música';
-      byId('current-artist').textContent = track ? [track.artist, track.album].filter(Boolean).join(' · ') : 'Pronto para reproduzir';
-      const playButton = byId('play-toggle');
-      playButton.innerHTML = audio.paused ? '<i class="bi bi-play-fill"></i>' : '<i class="bi bi-pause-fill"></i>';
-      playButton.setAttribute('aria-label', audio.paused ? 'Reproduzir' : 'Pausar');
-      byId('elapsed-time').textContent = formatDuration(audio.currentTime);
       const duration = Number.isFinite(audio.duration) ? audio.duration : (Number.isFinite(track?.duration) ? track.duration : Number.NaN);
-      byId('duration-time').textContent = formatDuration(duration);
-      const seek = byId('seek-control');
-      if (!seeking) seek.value = Number.isFinite(audio.duration) && audio.duration > 0 ? String(Math.round(audio.currentTime / audio.duration * 1000)) : '0';
-      seek.disabled = !Number.isFinite(audio.duration) || audio.duration <= 0;
+      const canSeek = Number.isFinite(audio.duration) && audio.duration > 0;
+      const position = canSeek ? String(Math.round(audio.currentTime / audio.duration * 1000)) : '0';
+      const title = track ? (track.title || track.name) : 'Escolha uma música';
+      const dockArtist = track ? [track.artist, track.album].filter(Boolean).join(' · ') : 'Pronto para reproduzir';
+      const miniArtist = track ? track.artist || 'Artista desconhecido' : '';
+      const elapsed = formatDuration(audio.currentTime);
+      const total = formatDuration(duration);
+      const loopLabel = `Repetir: ${{ off: 'desligado', track: 'faixa atual', all: 'todas as faixas' }[loopMode]}`;
+      for (const view of playerViews) {
+        view.title.textContent = title;
+        view.artist.textContent = view.mini ? miniArtist : dockArtist;
+        view.play.firstElementChild.className = audio.paused ? 'bi bi-play-fill' : 'bi bi-pause-fill';
+        view.play.setAttribute('aria-label', audio.paused ? 'Reproduzir' : 'Pausar');
+        view.elapsed.textContent = elapsed;
+        view.duration.textContent = total;
+        if (view.seek !== activeSeek) view.seek.value = position;
+        view.seek.disabled = !canSeek;
+        view.shuffle.setAttribute('aria-pressed', String(shuffle));
+        view.loop.firstElementChild.className = loopMode === 'track' ? 'bi bi-repeat-1' : 'bi bi-repeat';
+        view.loop.setAttribute('aria-label', loopLabel);
+        view.loop.setAttribute('aria-pressed', String(loopMode !== 'off'));
+      }
       byId('volume-control').value = String(audio.volume);
-      byId('shuffle-toggle').setAttribute('aria-pressed', String(shuffle));
-      byId('shuffle-toggle').innerHTML = shuffle ? '<i class="bi bi-shuffle"></i>' : '<i class="bi bi-shuffle"></i>';
-      const loopIcons = { off: 'bi-repeat', track: 'bi-repeat-1', all: 'bi-repeat' };
-      byId('loop-toggle').innerHTML = `<i class="bi ${loopIcons[loopMode]}"></i>`;
-      byId('loop-toggle').setAttribute('aria-label', `Repetir: ${{ off: 'desligado', track: 'faixa atual', all: 'todas as faixas' }[loopMode]}`);
-      byId('loop-toggle').setAttribute('aria-pressed', String(loopMode !== 'off'));
       updateMediaSession();
       render();
     }
@@ -527,28 +547,41 @@
     }
 
     retry?.addEventListener('click', refresh);
-    byId('play-toggle').addEventListener('click', () => togglePlayback());
-    byId('previous-track').addEventListener('click', () => {
-      if (audio.currentTime > 3) { audio.currentTime = 0; updatePlayer(); }
-      else moveTrack('previous');
+    for (const view of playerViews) {
+      view.play.addEventListener('click', () => togglePlayback());
+      view.previous.addEventListener('click', () => {
+        if (audio.currentTime > 3) { audio.currentTime = 0; updatePlayer(); }
+        else moveTrack('previous');
+      });
+      view.next.addEventListener('click', () => moveTrack('next'));
+      view.shuffle.addEventListener('click', () => {
+        shuffle = !shuffle;
+        playOrder = buildPlayOrder(scopedTracks(), shuffle, Math.random, currentId);
+        updatePlayer();
+      });
+      view.loop.addEventListener('click', () => {
+        loopMode = loopMode === 'off' ? 'track' : loopMode === 'track' ? 'all' : 'off';
+        updatePlayer();
+      });
+      view.seek.addEventListener('input', () => seekTo(Number(view.seek.value) / 1000 * audio.duration));
+      view.seek.addEventListener('pointerdown', () => { activeSeek = view.seek; });
+      for (const event of ['pointerup', 'pointercancel', 'blur']) {
+        view.seek.addEventListener(event, () => {
+          if (activeSeek === view.seek) activeSeek = null;
+        });
+      }
+    }
+    byId('open-mini-player').addEventListener('click', () => miniPlayer.showModal());
+    let startedOnBackdrop = false;
+    function isBackdrop(event) {
+      if (event.target !== miniPlayer) return false;
+      const { left, right, top, bottom } = miniPlayer.getBoundingClientRect();
+      return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
+    }
+    miniPlayer.addEventListener('pointerdown', (event) => { startedOnBackdrop = isBackdrop(event); });
+    miniPlayer.addEventListener('click', (event) => {
+      if (startedOnBackdrop && isBackdrop(event)) miniPlayer.close();
     });
-    byId('next-track').addEventListener('click', () => moveTrack('next'));
-    byId('shuffle-toggle').addEventListener('click', () => {
-      shuffle = !shuffle;
-      playOrder = buildPlayOrder(scopedTracks(), shuffle, Math.random, currentId);
-      updatePlayer();
-    });
-    byId('loop-toggle').addEventListener('click', () => {
-      loopMode = loopMode === 'off' ? 'track' : loopMode === 'track' ? 'all' : 'off';
-      updatePlayer();
-    });
-    byId('seek-control').addEventListener('input', (event) => {
-      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-      seekTo(Number(event.target.value) / 1000 * audio.duration);
-    });
-    byId('seek-control').addEventListener('pointerdown', () => { seeking = true; });
-    byId('seek-control').addEventListener('pointerup', () => { seeking = false; });
-    byId('seek-control').addEventListener('blur', () => { seeking = false; });
     byId('volume-control').addEventListener('input', (event) => { audio.volume = Math.max(0, Math.min(1, Number(event.target.value))); updatePlayer(); });
     folderOptions.addEventListener('change', onFolderChange);
     byId('track-search').addEventListener('input', (event) => {

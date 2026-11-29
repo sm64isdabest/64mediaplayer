@@ -42,9 +42,21 @@ test('player status message element and update behavior are removed', () => {
   assert.doesNotMatch(appSource, /audio\.addEventListener\('error'/);
 });
 
+test('mini player opens from the library heading and has one seek bar above the five playback buttons', () => {
+  const heading = html.match(/<div class="library-heading">([\s\S]*?)<div class="library-tools"/)?.[1];
+  const dialog = html.match(/<dialog id="mini-player"[^>]*>([\s\S]*?)<\/dialog>/)?.[1];
+  assert.match(heading || '', /<button[^>]*aria-controls="mini-player"/);
+  assert.ok(dialog);
+  assert.match(dialog, /id="mini-seek-control"[^>]*type="range"[\s\S]*class="transport-row"/);
+  assert.deepEqual([...dialog.matchAll(/<button id="mini-([^"]+)"/g)].map((match) => match[1]), [
+    'shuffle-toggle', 'previous-track', 'play-toggle', 'next-track', 'loop-toggle',
+  ]);
+  assert.doesNotMatch(dialog, /<audio/);
+});
+
 test('PWA manifest says the audio streams and updates use a new shell cache version', () => {
   assert.match(manifest.description, /streaming/i);
-  assert.match(serviceWorker, /64-media-player-shell-v6/);
+  assert.match(serviceWorker, /64-media-player-shell-v7/);
 });
 
 test('offline shell includes the public catalog and never caches MP3 assets', () => {
